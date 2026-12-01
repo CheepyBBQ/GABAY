@@ -1,16 +1,19 @@
 <?php
 // Shared settings live in this file and ARE committed to Git.
-// Machine-specific settings (database login, URL path) go in config.local.php, which is NOT committed.
-// Copy config.local.example.php to config.local.php and edit it. Without it, the XAMPP defaults below are used.
-if (is_file(__DIR__ . '/config.local.php')) require __DIR__ . '/config.local.php';
+if (is_file(__DIR__ . '/config.local.php')) {
+    require __DIR__ . '/config.local.php';
+}
 
-// URL path where the app lives. Folder htdocs/gabay => '/gabay'.
-defined('BASE_URL') || define('BASE_URL', '/gabay');
+$envOrDefault = static function (string $key, string $default): string {
+    $val = getenv($key);
+    return ($val !== false && $val !== '') ? $val : $default;
+};
 
-defined('DB_HOST') || define('DB_HOST', '127.0.0.1');
-defined('DB_NAME') || define('DB_NAME', 'gabay');
-defined('DB_USER') || define('DB_USER', 'root');
-defined('DB_PASS') || define('DB_PASS', '');            // XAMPP default is empty
+defined('BASE_URL') || define('BASE_URL', $envOrDefault('BASE_URL', '/gabay'));
+defined('DB_HOST')  || define('DB_HOST',  $envOrDefault('DB_HOST', '127.0.0.1'));
+defined('DB_NAME')  || define('DB_NAME',  $envOrDefault('DB_NAME', 'gabay'));
+defined('DB_USER')  || define('DB_USER',  $envOrDefault('DB_USER', 'root'));
+defined('DB_PASS')  || define('DB_PASS',  $envOrDefault('DB_PASS', ''));
 
 // Students must register with this email domain, e.g. 'school.edu.ph'. Empty = any email.
 define('SCHOOL_EMAIL_DOMAIN', '');
@@ -29,9 +32,9 @@ date_default_timezone_set('Asia/Manila');
 define('HOTLINES_VERIFIED', false);
 function hotlines(): array {
     return [
-        ['name' => 'NCMH Crisis Hotline',        'number' => '1553',          'note' => 'Free landline call, 24 hours'],
-        ['name' => 'NCMH Crisis Hotline (mobile)', 'number' => '0917 899 8727', 'note' => 'Call or text, 24 hours'],
-        ['name' => 'Hopeline Philippines',       'number' => '0917 558 4673',          'note' => 'Toll-free for some mobile networks'],
-        ['name' => 'Campus OSDS counseling office', 'number' => '(02) 8539-9950', 'note' => 'Office hours only'],
+        ['name' => 'NCMH Crisis Hotline',         'number' => '1553',           'note' => 'Free landline call, 24 hours'],
+        ['name' => 'NCMH Crisis Hotline (mobile)','number' => '0917 899 8727',  'note' => 'Call or text, 24 hours'],
+        ['name' => 'Hopeline Philippines',        'number' => '0917 558 4673',  'note' => 'Toll-free for some mobile networks'],
+        ['name' => 'Campus OSDS counseling office','number' => '(02) 8539-9950','note' => 'Office hours only'],
     ];
 }
