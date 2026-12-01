@@ -1,5 +1,7 @@
 <?php
 // Shared settings live in this file and ARE committed to Git.
+// Machine-specific settings (database login, URL path) go in config.local.php, which is NOT committed.
+// Copy config.local.example.php to config.local.php and edit it. Without it, env vars or XAMPP defaults are used.
 if (is_file(__DIR__ . '/config.local.php')) {
     require __DIR__ . '/config.local.php';
 }
@@ -9,11 +11,13 @@ $envOrDefault = static function (string $key, string $default): string {
     return ($val !== false && $val !== '') ? $val : $default;
 };
 
+// Folder path under document root, e.g. '/gabay' for XAMPP or '' when served at the site root on Wasmer.
 defined('BASE_URL') || define('BASE_URL', $envOrDefault('BASE_URL', '/gabay'));
-defined('DB_HOST')  || define('DB_HOST',  $envOrDefault('DB_HOST', '127.0.0.1'));
-defined('DB_NAME')  || define('DB_NAME',  $envOrDefault('DB_NAME', 'gabay'));
-defined('DB_USER')  || define('DB_USER',  $envOrDefault('DB_USER', 'root'));
-defined('DB_PASS')  || define('DB_PASS',  $envOrDefault('DB_PASS', ''));
+
+defined('DB_HOST') || define('DB_HOST', $envOrDefault('DB_HOST', '127.0.0.1'));
+defined('DB_NAME') || define('DB_NAME', $envOrDefault('DB_NAME', 'gabay'));
+defined('DB_USER') || define('DB_USER', $envOrDefault('DB_USER', 'root'));
+defined('DB_PASS') || define('DB_PASS', $envOrDefault('DB_PASS', '')); // XAMPP default is empty
 
 // Students must register with this email domain, e.g. 'school.edu.ph'. Empty = any email.
 define('SCHOOL_EMAIL_DOMAIN', '');

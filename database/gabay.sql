@@ -1,12 +1,6 @@
 -- GABAY: complete database, fresh start.
 -- WARNING: this DELETES the existing `gabay` database (all accounts, bookings, posts) and rebuilds it from scratch.
 -- Import it in phpMyAdmin (Import tab) or run: mysql -u root < gabay.sql
-DROP DATABASE IF EXISTS gabay;
-
--- GABAY schema. Import in phpMyAdmin (Import tab) or: mysql -u root < database/schema.sql
-CREATE DATABASE IF NOT EXISTS gabay CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE gabay;
-
 CREATE TABLE users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   role ENUM('student','counselor','admin') NOT NULL,

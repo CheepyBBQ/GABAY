@@ -1,10 +1,17 @@
 <?php
-function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
-function url(string $path): string { return BASE_URL . '/' . ltrim($path, '/'); }
-// URL for a static file with a version stamp, so browsers always load the newest CSS/JS after an update.
 function asset(string $path): string {
-    $f = __DIR__ . '/../' . ltrim($path, '/');
-    return url($path) . (is_file($f) ? '?v=' . filemtime($f) : '');
+    $base = defined('BASE_URL') ? trim((string) BASE_URL, '/') : '';
+    $cleanPath = ltrim($path, '/');
+    $prefix = $base !== '' ? '/' . $base : '';
+    $url = $prefix . '/' . $cleanPath;
+
+    $file = dirname(__DIR__) . '/' . $cleanPath;
+    if (is_file($file)) {
+        $sep = str_contains($url, '?') ? '&' : '?';
+        $url .= $sep . 'v=' . filemtime($file);
+    }
+
+    return $url;
 }
 function redirect(string $path): never { header('Location: ' . url($path)); exit; }
 function now(): string { return date('Y-m-d H:i:s'); }
@@ -24,7 +31,7 @@ function fmt_slot(string $start, string $end): string {
 const MODES = ['in_person' => 'In person', 'chat' => 'Chat', 'video' => 'Video call'];   // all modes, for showing older bookings
 const BOOKABLE_MODES = ['in_person' => 'In person', 'video' => 'Video call'];            // what students can choose now
 const STATUSES = ['pending' => 'Waiting for the counselor', 'confirmed' => 'Confirmed', 'declined' => 'Declined',
-                  'done' => 'Completed', 'cancelled' => 'Cancelled'];
+                'done' => 'Completed', 'cancelled' => 'Cancelled'];
 function status_pill(string $s): string {
     return '<span class="pill pill-' . e($s) . '">' . e(STATUSES[$s] ?? $s) . '</span>';
 }
