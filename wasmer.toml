@@ -1,5 +1,5 @@
 [package]
-name = "<cheepybbq/gabay>"
+name = "cheepybbq/gabay"
 version = "0.1.0"
 description = "GABAY PHP application on Wasmer Edge"
 

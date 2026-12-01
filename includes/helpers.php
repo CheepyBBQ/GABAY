@@ -1,17 +1,10 @@
 <?php
+function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+function url(string $path): string { return BASE_URL . '/' . ltrim($path, '/'); }
+// URL for a static file with a version stamp, so browsers always load the newest CSS/JS after an update.
 function asset(string $path): string {
-    $base = defined('BASE_URL') ? trim((string) BASE_URL, '/') : '';
-    $cleanPath = ltrim($path, '/');
-    $prefix = $base !== '' ? '/' . $base : '';
-    $url = $prefix . '/' . $cleanPath;
-
-    $file = dirname(__DIR__) . '/' . $cleanPath;
-    if (is_file($file)) {
-        $sep = str_contains($url, '?') ? '&' : '?';
-        $url .= $sep . 'v=' . filemtime($file);
-    }
-
-    return $url;
+    $f = dirname(__DIR__) . '/' . ltrim($path, '/');
+    return url($path) . (is_file($f) ? '?v=' . filemtime($f) : '');
 }
 function redirect(string $path): never { header('Location: ' . url($path)); exit; }
 function now(): string { return date('Y-m-d H:i:s'); }

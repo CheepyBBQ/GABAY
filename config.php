@@ -11,8 +11,18 @@ $envOrDefault = static function (string $key, string $default): string {
     return ($val !== false && $val !== '') ? $val : $default;
 };
 
-// Folder path under document root, e.g. '/gabay' for XAMPP or '' when served at the site root on Wasmer.
-defined('BASE_URL') || define('BASE_URL', $envOrDefault('BASE_URL', '/gabay'));
+// URL path where the app lives. Worked out automatically: '/gabay' under XAMPP htdocs, '' when the app is the site root
+// (Wasmer, Railway, php -S). Set the BASE_URL environment variable only if you need to force it.
+if (!defined('BASE_URL')) {
+    $forced = getenv('BASE_URL');
+    if ($forced !== false) {
+        define('BASE_URL', rtrim($forced, '/'));
+    } else {
+        $docRoot = rtrim(str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+        $appDir  = rtrim(str_replace('\\', '/', (string) realpath(__DIR__)), '/');
+        define('BASE_URL', ($docRoot !== '' && str_starts_with($appDir, $docRoot)) ? substr($appDir, strlen($docRoot)) : '');
+    }
+}
 
 defined('DB_HOST') || define('DB_HOST', $envOrDefault('DB_HOST', '127.0.0.1'));
 defined('DB_NAME') || define('DB_NAME', $envOrDefault('DB_NAME', 'gabay'));
